@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#00C853">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BeatTap">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+    <title>BeatTap BPM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 BeatTap BPM</h1>
+        <p class="label">BPM ACTUAL</p>
+        <div id="bpmDisplay">0</div>
+        <div class="bpm-controls">
+            <button id="minusBtn" class="btn-round">-</button>
+            <span id="manualLabel">Ajustar BPM</span>
+            <button id="plusBtn" class="btn-round">+</button>
+        </div>
+        <p id="tapCount">Taps: 0</p>
+        <input type="text" id="songName" placeholder="Nombre del beat o canción" />
+        <button id="tapBtn">TAP</button>
+        <div class="actions" id="actionsGrid">
+            <button id="resetBtn" class="action-btn">↺ Reiniciar</button>
+            <button id="saveBtn" class="action-btn">💾 Guardar</button>
+            <button id="copyBtn" class="action-btn">📋 Copiar BPM</button>
+            <button id="exportBtn" class="action-btn">📂 Exportar</button>
+            <button id="startMetronomeBtn" class="action-btn">▶ Metrónomo</button>
+            <button id="stopMetronomeBtn" class="action-btn">⏹ Detener</button>
+        </div>
+        <div class="metronome-controls" id="metronomeControls">
+            <div class="metro-row">
+                <label class="metro-label">Compás</label>
+                <div class="metro-btns">
+                    <button class="metro-btn active" data-beats="4" data-beattype="4">4/4</button>
+                    <button class="metro-btn" data-beats="3" data-beattype="4">3/4</button>
+                    <button class="metro-btn" data-beats="6" data-beattype="8">6/8</button>
+                </div>
+            </div>
+            <div class="metro-row">
+                <label class="metro-label">Sonido</label>
+                <div class="metro-btns">
+                    <button class="metro-btn active" data-sound="click">Click</button>
+                    <button class="metro-btn" data-sound="beep">Beep</button>
+                    <button class="metro-btn" data-sound="wood">Wood</button>
+                </div>
+            </div>
+            <div class="metro-row">
+                <label class="metro-label">Volumen</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50" class="metro-slider" />
+            </div>
+        </div>
+        <div class="metronome-visual" id="metronomeVisual">
+            <div id="metronomeBar"><div class="bar-fill" id="barFill"></div></div>
+            <div class="beat-indicators" id="beatIndicators"></div>
+        </div>
+        <div class="stats-section" id="statsSection" style="display:none">
+            <h2>📊 Estadísticas</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><span class="stat-label">Total</span><span class="stat-value" id="statTotal">0</span></div>
+                <div class="stat-card"><span class="stat-label">BPM Máx</span><span class="stat-value" id="statMax">0</span></div>
+                <div class="stat-card"><span class="stat-label">BPM Mín</span><span class="stat-value" id="statMin">0</span></div>
+                <div class="stat-card"><span class="stat-label">BPM Prom</span><span class="stat-value" id="statAvg">0</span></div>
+                <div class="stat-card"><span class="stat-label">Último BPM</span><span class="stat-value" id="statLast">--</span></div>
+                <div class="stat-card"><span class="stat-label">Última Fecha</span><span class="stat-value" id="statLastDate">--</span></div>
+            </div>
+        </div>
+        <div class="history-section">
+            <h2>📚 Historial BPM</h2>
+            <button id="clearHistoryBtn">🗑 Limpiar Historial</button>
+            <div id="historyList">
+                <p>No hay registros guardados</p>
+            </div>
+        </div>
+        <!-- === MICRÓFONO - Sección dedicada === -->
+        <div class="mic-section">
+            <h2>🎤 Detector BPM por Micrófono</h2>
+            <p class="mic-description">Toca un ritmo cerca del micrófono para detectar el BPM automáticamente</p>
+            <button id="micBtn" class="mic-btn">🎤 Activar Micrófono</button>
+            <div id="micStatus" class="mic-status-bar">Micrófono inactivo</div>
+            <div id="micBpmDisplay" class="mic-bpm-display" style="display:none">
+                <span class="mic-bpm-label">BPM Detectado</span>
+                <span class="mic-bpm-value" id="micBpmValue">0</span>
+            </div>
+        </div>
+
+        <div class="advanced-section">
+            <h2>🔬 Avanzado</h2>
+            <div class="adv-grid">
+                <button id="autoDetectBtn" class="action-btn adv-btn">🎯 Auto BPM</button>
+                <button id="keyDetectBtn" class="action-btn adv-btn">🎹 Tonalidad</button>
+            </div>
+            <div class="file-upload">
+                <label class="file-label">📁 Cargar audio</label>
+                <input type="file" id="audioFileInput" accept="audio/*" />
+            </div>
+            <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+            <div id="audioInfo" class="audio-info"></div>
+            <div id="keyResult" class="key-result"></div>
+        </div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="script.js"></script>
+    <script>
+        try {
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", function () {
+                    navigator.serviceWorker.register("service-worker.js")
+                        .then(function (reg) {
+                            console.log("Service Worker registrado correctamente en:", reg.scope);
+                        })
+                        .catch(function (err) {
+                            console.error("Error al registrar Service Worker:", err);
+                        });
+                });
+            } else {
+                console.warn("Service Worker no soportado por este navegador");
+            }
+        } catch (err) {
+            console.error("Error crítico al registrar Service Worker:", err);
+        }
+    </script>
+</body>
+</html>

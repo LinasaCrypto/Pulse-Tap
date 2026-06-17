@@ -1,0 +1,29 @@
+{
+  "name": "BeatTap BPM",
+  "short_name": "BeatTap",
+  "description": "Calculadora de BPM con metrónomo profesional",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#00C853",
+  "orientation": "portrait",
+  "lang": "es",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["music", "utilities"],
+  "prefer_related_applications": false
+}
